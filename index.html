@@ -1,413 +1,837 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Glint Client - Free Minecraft Launcher</title>
-    <meta name="description" content="Glint Client - free Minecraft launcher. Fast, lightweight and modern." />
-    <link rel="icon" href="icon.png" type="image/png" />
-    
-    <!-- 引入 Minecraft 字体（CDNFonts） -->
-    <link href="https://fonts.cdnfonts.com/css/minecraft-3" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css" />
-    <style>
-        /* 全局覆盖字体，优先使用 Minecraft Regular */
-        body, .btn, .hero__title, .hero__desc, .section-heading h2, 
-        .feature-card h3, .feature-card p, .update-card, .activation-input,
-        .site-header__link, .site-footer, .modal-box {
-            font-family: 'Minecraft', 'Minecraft Regular', 'Inter', sans-serif !important;
-        }
-        
-        /* 调整 Minecraft 字体下的行高与字间距，避免过于拥挤 */
-        body { line-height: 1.8; }
-        .hero__title { line-height: 1.2; letter-spacing: 0.02em; }
-        .btn, .hero__button { letter-spacing: 0.05em; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glint Client — Minecraft Launcher</title>
+<meta name="description" content="Glint Client — fast, lightweight Minecraft launcher with high FPS and a clean interface.">
+<link rel="icon" href="https://glintclient.pages.dev/icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#0f0e19;
+    --surface:#171523;
+    --surface-2:#1e1b2e;
+    --border:#2b2740;
+    --text:#ebe9f5;
+    --muted:#8b86a8;
+
+    --purple:#7c5cff;
+    --cyan:#00d4ff;
+    --pink:#ff6b9d;
+    --green:#29d67f;
+    --yellow:#ffb800;
+    --orange:#ff7849;
+    --blue:#5b8def;
+    --magenta:#d946ef;
+
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .container{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(15,14,25,.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:1.05rem;letter-spacing:-.2px;
+    text-decoration:none;color:var(--text);
+  }
+  .brand img{width:32px;height:32px;border-radius:8px;display:block}
+  .nav-links{display:flex;gap:2px}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;
+    padding:7px 13px;border-radius:8px;
+    font-size:.88rem;font-weight:500;
+    transition:color .15s,background .15s;
+  }
+  .nav-links a:hover{color:var(--text);background:var(--surface-2)}
+  .nav-social{display:flex;gap:6px}
+  .social-btn{
+    width:36px;height:36px;
+    display:grid;place-items:center;
+    border-radius:8px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--muted);
+    text-decoration:none;
+    font-size:.95rem;
+    transition:border-color .15s,color .15s,background .15s;
+  }
+  .social-btn:hover{border-color:var(--purple);color:var(--purple);background:var(--surface-2)}
+  .social-btn.tiktok:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:88px 0 72px;text-align:center}
+  .hero-logo{
+    width:82px;height:82px;
+    border-radius:20px;
+    display:block;
+    margin:0 auto 22px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    padding:8px;
+  }
+  .hero h1{
+    font-size:clamp(2.1rem,5vw,3.4rem);
+    font-weight:800;
+    line-height:1.1;
+    letter-spacing:-1.2px;
+    margin-bottom:16px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--purple);
+  }
+  .hero p{
+    font-size:1.02rem;
+    color:var(--muted);
+    max-width:560px;
+    margin:0 auto 32px;
+  }
+  .hero-actions{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 22px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:.95rem;
+    text-decoration:none;
+    border:1px solid transparent;
+    cursor:pointer;
+    font-family:inherit;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .btn-primary{
+    background:var(--purple);
+    color:#fff;
+  }
+  .btn-primary:hover{background:#6a4ae6}
+  .btn-outline{
+    background:transparent;
+    color:var(--text);
+    border-color:var(--border);
+  }
+  .btn-outline:hover{border-color:var(--purple);color:var(--purple)}
+
+  .hero-stats{
+    display:flex;justify-content:center;gap:48px;
+    margin-top:56px;flex-wrap:wrap;
+  }
+  .stat{text-align:center}
+  .stat b{
+    display:block;
+    font-size:1.8rem;
+    font-weight:800;
+    letter-spacing:-.5px;
+  }
+  .stat:nth-child(1) b{color:var(--purple)}
+  .stat:nth-child(2) b{color:var(--cyan)}
+  .stat:nth-child(3) b{color:var(--yellow)}
+  .stat span{color:var(--muted);font-size:.82rem}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:72px 0;--section-color:var(--purple)}
+  #features    {--section-color:var(--purple)}
+  #screenshots {--section-color:var(--cyan)}
+  #comparison  {--section-color:var(--green)}
+  #reviews     {--section-color:var(--yellow)}
+  #submit      {--section-color:var(--pink)}
+
+  .section-head{text-align:center;margin-bottom:44px}
+  .section-head .kicker{
+    color:var(--section-color);
+    font-weight:700;
+    font-size:.78rem;
+    letter-spacing:1.6px;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .section-head h2{
+    font-size:clamp(1.5rem,3.4vw,2.1rem);
+    font-weight:700;
+    letter-spacing:-.6px;
+    margin-bottom:10px;
+  }
+  .section-head p{
+    color:var(--muted);
+    max-width:520px;
+    margin:0 auto;
+    font-size:.95rem;
+  }
+
+  /* ---------- FEATURES ---------- */
+  .features{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+  }
+  .feature{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    transition:border-color .15s,background .15s;
+  }
+  .feature:hover{
+    border-color:color-mix(in srgb, var(--c, var(--purple)) 55%, transparent);
+    background:color-mix(in srgb, var(--c, var(--purple)) 4%, var(--surface));
+  }
+  .feature-icon{
+    width:42px;height:42px;
+    border-radius:11px;
+    display:grid;place-items:center;
+    font-size:1.05rem;
+    margin-bottom:14px;
+    background:color-mix(in srgb, var(--c, var(--purple)) 16%, transparent);
+    color:var(--c, var(--purple));
+    border:1px solid color-mix(in srgb, var(--c, var(--purple)) 32%, transparent);
+  }
+  .feature h3{font-size:.95rem;font-weight:600;margin-bottom:4px}
+  .feature p{color:var(--muted);font-size:.84rem;line-height:1.5}
+
+  /* ---------- SCREENSHOTS ---------- */
+  .shots{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:16px;
+  }
+  .shot{
+    border-radius:var(--radius);
+    overflow:hidden;
+    aspect-ratio:16/9;
+    background:var(--surface);
+    border:1px solid var(--border);
+    transition:border-color .15s;
+    position:relative;
+  }
+  .shot:hover{border-color:var(--cyan)}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot .placeholder{
+    width:100%;height:100%;
+    display:grid;place-items:center;
+    color:var(--muted);
+    font-size:.82rem;
+    background:var(--surface);
+  }
+  .shot .placeholder i{
+    display:block;
+    font-size:1.8rem;
+    margin-bottom:6px;
+    color:var(--cyan);
+    opacity:.6;
+  }
+
+  /* ---------- COMPARISON ---------- */
+  .comparison-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+  }
+  .comp-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    text-align:center;
+    transition:border-color .15s;
+    position:relative;
+  }
+  .comp-card:hover{
+    border-color:color-mix(in srgb, var(--c, var(--green)) 55%, transparent);
+  }
+  .comp-card.featured{
+    border-color:var(--purple);
+    background:var(--surface-2);
+  }
+  .comp-card.featured::before{
+    content:'OURS';
+    position:absolute;
+    top:-9px;left:50%;
+    transform:translateX(-50%);
+    background:var(--purple);
+    color:#fff;
+    font-size:.65rem;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:999px;
+    letter-spacing:.8px;
+  }
+  .comp-logo{
+    width:56px;height:56px;
+    margin:0 auto 14px;
+    border-radius:12px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    display:grid;place-items:center;
+    color:var(--muted);
+    font-size:1.2rem;
+    overflow:hidden;
+  }
+  .comp-logo img{
+    width:100%;height:100%;
+    object-fit:contain;
+    padding:4px;
+    display:block;
+  }
+  .comp-card h3{font-size:.95rem;font-weight:600;margin-bottom:4px}
+  .comp-fps{
+    font-size:2rem;
+    font-weight:800;
+    color:var(--text);
+    line-height:1.1;
+    margin:8px 0 2px;
+    letter-spacing:-1px;
+  }
+  .comp-card.featured .comp-fps{color:var(--purple)}
+  .comp-fps-label{color:var(--muted);font-size:.78rem}
+  .comp-bar{
+    margin-top:14px;
+    height:5px;
+    border-radius:999px;
+    background:var(--surface-2);
+    overflow:hidden;
+  }
+  .comp-bar span{
+    display:block;
+    height:100%;
+    background:var(--c, var(--green));
+    border-radius:999px;
+  }
+
+  /* ---------- REVIEWS ---------- */
+  .reviews-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:16px;
+  }
+  .review{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+    transition:border-color .15s;
+  }
+  .review:hover{border-color:var(--rc, var(--yellow))}
+  .review-head{
+    display:flex;align-items:center;gap:12px;
+    margin-bottom:12px;
+  }
+  .avatar{
+    width:44px;height:44px;
+    border-radius:11px;
+    display:grid;place-items:center;
+    font-weight:700;
+    font-size:.88rem;
+    color:#fff;
+    overflow:hidden;
+    flex-shrink:0;
+    letter-spacing:-.3px;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .review-name{font-weight:600;font-size:.92rem}
+  .review-meta{color:var(--muted);font-size:.78rem}
+  .stars{color:var(--yellow);font-size:.8rem;margin-bottom:10px;letter-spacing:1px}
+  .review-text{
+    color:var(--text);
+    font-size:.88rem;
+    line-height:1.55;
+    margin-bottom:16px;
+  }
+  .review-specs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    padding-top:12px;
+    border-top:1px solid var(--border);
+    font-size:.78rem;
+  }
+  .spec-item{color:var(--muted)}
+  .spec-item b{
+    display:block;
+    color:var(--text);
+    font-weight:500;
+    margin-top:1px;
+  }
+  .fps-compare{
+    display:flex;gap:8px;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--border);
+  }
+  .fps-box{
+    flex:1;
+    padding:9px 8px;
+    border-radius:9px;
+    background:var(--surface-2);
+    text-align:center;
+  }
+  .fps-box.our{
+    background:rgba(41,214,127,.1);
+    border:1px solid rgba(41,214,127,.3);
+  }
+  .fps-box b{
+    display:block;
+    font-size:1.15rem;
+    font-weight:700;
+    letter-spacing:-.3px;
+  }
+  .fps-box.our b{color:var(--green)}
+  .fps-box.other b{color:var(--muted)}
+  .fps-box span{font-size:.68rem;color:var(--muted)}
+
+  /* ---------- SUBMIT ---------- */
+  .submit-box{
+    max-width:680px;
+    margin:0 auto;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:40px 32px;
+    text-align:center;
+  }
+  .submit-box h2{
+    font-size:1.5rem;
+    font-weight:700;
+    margin-bottom:8px;
+    letter-spacing:-.4px;
+  }
+  .submit-box h2 em{
+    font-style:normal;
+    color:var(--pink);
+  }
+  .submit-box p{
+    color:var(--muted);
+    font-size:.92rem;
+    margin-bottom:22px;
+  }
+  .submit-box .btn{font-size:.95rem;padding:12px 28px}
+  .moderating-msg{
+    display:none;
+    margin-top:18px;
+    padding:12px 16px;
+    border-radius:10px;
+    background:rgba(41,214,127,.1);
+    border:1px solid rgba(41,214,127,.35);
+    color:var(--green);
+    font-weight:600;
+    font-size:.88rem;
+    align-items:center;
+    gap:8px;
+    justify-content:center;
+  }
+  .moderating-msg.show{display:flex}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--border);
+    padding:32px 0;
+    margin-top:24px;
+  }
+  .footer-inner{
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:16px;
+  }
+  .footer-inner p{color:var(--muted);font-size:.82rem}
+  .footer-socials{display:flex;gap:8px}
+
+  @media (max-width:720px){
+    .nav-links{display:none}
+    .hero{padding:56px 0 48px}
+    .hero-stats{gap:28px}
+    section{padding:52px 0}
+    .review-specs{grid-template-columns:1fr}
+    .submit-box{padding:28px 20px}
+  }
+</style>
 </head>
 <body>
-    <!-- ===== BACKGROUND ATMOSPHERE ===== -->
-    <div class="site-atmosphere" aria-hidden="true">
-        <div class="site-aurora site-aurora--a"></div>
-        <div class="site-aurora site-aurora--b"></div>
-        <div class="site-aurora site-aurora--c"></div>
-        <div class="site-grid"></div>
-        <div class="site-grain"></div>
-        <div class="site-particles">
-            <span class="site-particle" style="top: 8%; left: 12%; width: 2px; height: 2px; animation-delay: 0s;"></span>
-            <span class="site-particle" style="top: 18%; left: 78%; width: 3px; height: 3px; animation-delay: 1.2s;"></span>
-            <span class="site-particle" style="top: 32%; left: 24%; width: 2px; height: 2px; animation-delay: 2.4s;"></span>
-            <span class="site-particle" style="top: 44%; left: 88%; width: 2px; height: 2px; animation-delay: 0.6s;"></span>
-            <span class="site-particle" style="top: 58%; left: 6%; width: 3px; height: 3px; animation-delay: 3.1s;"></span>
-            <span class="site-particle" style="top: 66%; left: 52%; width: 2px; height: 2px; animation-delay: 1.8s;"></span>
-            <span class="site-particle" style="top: 74%; left: 71%; width: 2px; height: 2px; animation-delay: 2.7s;"></span>
-            <span class="site-particle" style="top: 22%; left: 46%; width: 2px; height: 2px; animation-delay: 4s;"></span>
-            <span class="site-particle" style="top: 82%; left: 31%; width: 3px; height: 3px; animation-delay: 0.9s;"></span>
-            <span class="site-particle" style="top: 14%; left: 91%; width: 2px; height: 2px; animation-delay: 3.5s;"></span>
-            <span class="site-particle" style="top: 91%; left: 64%; width: 2px; height: 2px; animation-delay: 1.4s;"></span>
-            <span class="site-particle" style="top: 38%; left: 62%; width: 2px; height: 2px; animation-delay: 2.1s;"></span>
-        </div>
+
+<!-- NAV -->
+<nav>
+  <div class="container nav-inner">
+    <a class="brand" href="#">
+      <img src="https://glintclient.pages.dev/icon.png" alt="Glint Client">
+      Glint Client
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#reviews">Reviews</a>
     </div>
-
-    <!-- ===== NAVBAR ===== -->
-    <header class="site-header">
-        <div class="site-header__inner">
-            <a href="#hero" class="site-header__brand">
-                <span class="site-header__logo-wrap">
-                    <img src="icon.png" alt="Glint Client" class="site-header__logo" />
-                </span>
-                <span class="site-header__brand-text">Glint Client</span>
-            </a>
-            <nav class="site-header__nav">
-                <a href="#hero" class="site-header__link active">Home</a>
-                <a href="#features" class="site-header__link">Features</a>
-                <a href="#download" class="site-header__link">Download</a>
-                <a href="#updates" class="site-header__link">News</a>
-                <a href="https://discord.gg/dg5XeQSbnv" target="_blank" class="site-header__link">Discord</a>
-            </nav>
-            <div class="site-header__actions">
-                <a href="#download" class="btn btn-primary">
-                    <i class="fas fa-download"></i> Download
-                </a>
-            </div>
-            <button type="button" class="site-header__toggle" id="navToggle" aria-label="Menu">
-                <i class="fas fa-bars"></i>
-            </button>
-        </div>
-    </header>
-
-    <!-- ===== HERO ===== -->
-    <section class="hero" id="hero">
-        <div class="hero__pattern" aria-hidden="true"></div>
-        <div class="hero__glow" aria-hidden="true"></div>
-        <div class="hero__copy">
-            <span class="hero__eyebrow"><span class="hero__eyebrow-dot"></span> FREE MINECRAFT LAUNCHER</span>
-            <h1 class="hero__title">
-                <span class="hero__title-line">Minecraft Launcher</span>
-                <span class="hero__title-rotate">
-                    <span class="hero__title-prefix">built to</span>
-                    <span class="hero__title-word">win.</span>
-                </span>
-            </h1>
-            <p class="hero__desc">
-                Fast, lightweight and modern launcher. Play on premium and non-premium accounts, enjoy high FPS and a clean interface.
-            </p>
-            <div class="hero__actions">
-                <a href="#download" class="hero__button hero__button--muted">
-                    <i class="fas fa-download"></i> Download
-                </a>
-                <a href="#features" class="hero__button hero__button--accent">
-                    <i class="fas fa-compass"></i> Discover features
-                </a>
-            </div>
-        </div>
-        <div class="hero__product">
-            <div class="hero__screen">
-                <img src="icon.png" alt="Glint Client launcher interface" />
-            </div>
-        </div>
-        <a href="#features" class="hero__scroll">
-            <span>Scroll to discover more</span>
-            <i class="fas fa-chevron-down"></i>
-        </a>
-    </section>
-
-    <!-- ===== FEATURES / COMPARE ===== -->
-    <section class="features" id="features">
-        <div class="features__heading">
-            <span class="eyebrow"><span></span> COMPARE FEATURES</span>
-            <h2>Performance without <em>guesswork.</em></h2>
-            <p>Performance comparison in a simple, clear form.</p>
-        </div>
-
-        <!-- FPS Comparison -->
-        <div class="fps-panel">
-            <div class="fps-panel__title">
-                <i class="fas fa-bolt"></i>
-                <span>FPS Comparison</span>
-                <small>MINECRAFT 1.21.11</small>
-            </div>
-            <div class="fps-list">
-                <div class="fps-row fps-row--featured">
-                    <div class="fps-row__client">
-                        <img src="icon.png" alt="" class="fps-row__logo" />
-                        <strong>Glint Client</strong>
-                    </div>
-                    <div class="fps-row__track">
-                        <span style="width: 100%;"></span>
-                    </div>
-                    <strong class="fps-row__value">3400+<small> FPS</small></strong>
-                </div>
-                <div class="fps-row">
-                    <div class="fps-row__client">
-                        <img src="https://dawn.gg/icon.png?icon.39andlze-l66j.png?dpl=ee3872a1258eb5089bd501f8dca16905f32bf056" alt="" class="fps-row__logo" />
-                        <strong>Dawn Client</strong>
-                    </div>
-                    <div class="fps-row__track">
-                        <span style="width: 64.7%;"></span>
-                    </div>
-                    <strong class="fps-row__value">2200<small> FPS</small></strong>
-                </div>
-                <div class="fps-row">
-                    <div class="fps-row__client">
-                        <img src="https://dashboard.snapcraft.io/site_media/appmedia/2025/12/icon_lpeXp78.png" alt="" class="fps-row__logo" />
-                        <strong>Lunar Client</strong>
-                    </div>
-                    <div class="fps-row__track">
-                        <span style="width: 58.8%;"></span>
-                    </div>
-                    <strong class="fps-row__value">2000<small> FPS</small></strong>
-                </div>
-            </div>
-            <p class="fps-panel__disclaimer">Test configuration: Minecraft 1.21.11 · AMD Ryzen 5 5600 6-Core · NVIDIA GeForce RTX 4060 · 12 GB RAM</p>
-        </div>
-
-        <!-- Feature cards -->
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-bolt"></i></div>
-                <h3>FPS Boost</h3>
-                <p>Optimized rendering for maximum frame rates.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-box"></i></div>
-                <h3>Lightweight</h3>
-                <p>Minimal footprint, maximum performance.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-sync-alt"></i></div>
-                <h3>Auto Updater</h3>
-                <p>Always up to date with zero hassle.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-paint-brush"></i></div>
-                <h3>Cosmetics</h3>
-                <p>Customize your look with style.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-desktop"></i></div>
-                <h3>Modern UI</h3>
-                <p>Clean, pixel-perfect interface.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-lock"></i></div>
-                <h3>Secure Login</h3>
-                <p>Your account stays safe.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fab fa-discord"></i></div>
-                <h3>Discord Rich Presence</h3>
-                <p>Show off what you're playing.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-card__icon"><i class="fas fa-rocket"></i></div>
-                <h3>Quick Launch</h3>
-                <p>Get into the game in seconds.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ===== DOWNLOAD ===== -->
-    <section class="download-section" id="download">
-        <div class="download-panel">
-            <div class="download-panel__copy">
-                <span class="eyebrow"><span></span> YOUR NEXT STEP</span>
-                <h2>Download.<br /><em>Play your way.</em></h2>
-                <p>Choose your Minecraft version, configure the game and jump into the world on your own terms.</p>
-                <a href="#" class="btn btn-primary btn-large" id="openDownloadModal">
-                    <i class="fas fa-download"></i> Download Glint Client
-                </a>
-                <div class="player-count-container">
-                    <p id="playerCountDisplay"><i class="fas fa-users"></i> Loading players...</p>
-                </div>
-            </div>
-            <div class="download-panel__art" aria-hidden="true">
-                <span class="download-art-glow"></span>
-                <span class="download-pixel download-pixel--one"></span>
-                <span class="download-pixel download-pixel--two"></span>
-                <span class="download-pixel download-pixel--three"></span>
-                <img src="icon.png" alt="" />
-            </div>
-        </div>
-    </section>
-
-    <!-- ===== UPDATES ===== -->
-    <section class="updates" id="updates">
-        <div class="section-heading">
-            <span class="eyebrow"><span></span> NEWS</span>
-            <h2>Latest Update</h2>
-            <p>Check out what's new.</p>
-        </div>
-        <div class="update-card">
-            <div class="update-card__header">
-                <span class="update-card__version"><i class="fas fa-code-branch"></i> v1.0.0</span>
-                <span class="update-card__date">2026-08-25</span>
-            </div>
-            <ul class="update-card__changes">
-                <li>First version release</li>
-                <li>Shop opening</li>
-                <li>Added custom capes</li>
-                <li>Bug fixes</li>
-            </ul>
-            <a href="https://docs.google.com/document/d/1UyX9zzSaaz2HVWZkkavanANkWTI0up2otZ1yywN8JhE/edit" target="_blank" class="btn btn-secondary">
-                <i class="fas fa-external-link-alt"></i> Full changelog
-            </a>
-        </div>
-    </section>
-
-    <!-- ===== ACTIVATION ===== -->
-    <section class="activation" id="activation">
-        <div class="section-heading">
-            <span class="eyebrow"><span></span> ACTIVATION CODE</span>
-            <h2>Activate code</h2>
-            <p>Enter your code to unlock premium features.</p>
-        </div>
-        <div class="activation-box">
-            <input type="text" id="activationInput" placeholder="Enter activation code..." class="activation-input" />
-            <button class="btn btn-primary" id="activationCheckBtn"><i class="fas fa-check"></i> Check</button>
-            <div id="activationResult" class="activation-result"></div>
-        </div>
-    </section>
-
-    <!-- ===== SOCIALS ===== -->
-    <section class="socials" id="socials">
-        <div class="section-heading">
-            <span class="eyebrow"><span></span> COMMUNITY</span>
-            <h2>Join us</h2>
-        </div>
-        <div class="socials-grid">
-            <a href="https://discord.gg/dg5XeQSbnv" target="_blank" class="btn-discord-gradient">
-                <i class="fab fa-discord"></i> Join Discord
-            </a>
-            <a href="https://www.tiktok.com/@glintclient" target="_blank" class="btn-tiktok-gradient">
-                <i class="fab fa-tiktok"></i> Follow on TikTok
-            </a>
-        </div>
-    </section>
-
-    <!-- ===== FOOTER ===== -->
-    <footer class="site-footer">
-        <div class="site-footer__main">
-            <div class="site-footer__brand">
-                <a href="#hero" class="site-footer__logo">GlintClient</a>
-                <p>Minecraft launcher built for those who want to play their way.</p>
-                <div class="site-footer__shortcuts">
-                    <a href="#download" aria-label="Download launcher" title="Download launcher"><i class="fas fa-download"></i></a>
-                    <a href="https://discord.gg/dg5XeQSbnv" target="_blank" aria-label="Discord" title="Discord"><i class="fab fa-discord"></i></a>
-                    <a href="https://www.tiktok.com/@glintclient" target="_blank" aria-label="TikTok" title="TikTok"><i class="fab fa-tiktok"></i></a>
-                </div>
-            </div>
-            <div class="site-footer__column">
-                <h3>Product</h3>
-                <a href="#hero">Home</a>
-                <a href="#features">Features</a>
-                <a href="#download">Download</a>
-                <a href="#updates">News</a>
-            </div>
-            <div class="site-footer__column">
-                <h3>Information</h3>
-                <a href="#">Terms of Service</a>
-                <a href="#">Privacy Policy</a>
-                <a href="#">Copyright</a>
-            </div>
-            <div class="site-footer__column site-footer__contact">
-                <h3>Contact</h3>
-                <a href="https://discord.gg/dg5XeQSbnv" target="_blank"><i class="fab fa-discord"></i> Join our Discord</a>
-            </div>
-        </div>
-        <div class="site-footer__bottom">
-            <div>
-                <p>© 2026 GlintClient. All rights reserved.</p>
-                <p>Made with passion for the Minecraft community</p>
-            </div>
-            <p>Independent project, not affiliated with Mojang Studios or Microsoft.</p>
-        </div>
-    </footer>
-
-    <!-- ===== MODAL ===== -->
-    <div class="modal-overlay" id="downloadModal">
-        <div class="modal-box">
-            <button class="modal-close" id="closeModal"><i class="fas fa-times"></i></button>
-            <h2 class="modal-title"><i class="fas fa-download"></i> Download Launcher</h2>
-            <p class="modal-sub">Choose your platform</p>
-            <button class="btn btn-windows" id="windowsDownloadBtn">
-                <i class="fab fa-windows"></i> WINDOWS
-            </button>
-        </div>
+    <div class="nav-social">
+      <a class="social-btn" href="https://discord.gg/dg5XeQSbnv" target="_blank" rel="noopener" title="Discord">
+        <i class="fa-brands fa-discord"></i>
+      </a>
+      <a class="social-btn tiktok" href="https://www.tiktok.com/@glintclient" target="_blank" rel="noopener" title="TikTok">
+        <i class="fa-brands fa-tiktok"></i>
+      </a>
     </div>
+  </div>
+</nav>
 
-    <!-- ===== SCRIPTS ===== -->
-    <script type="module">
-        import { supabase } from './supabase.js';
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <img class="hero-logo" src="https://glintclient.pages.dev/icon.png" alt="Glint Client logo">
+    <h1>Minecraft Launcher<br><em>built to win.</em></h1>
+    <p>Fast, lightweight and modern. Play on premium and non-premium accounts with high FPS and a clean interface.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download</a>
+      <a href="#reviews" class="btn btn-outline"><i class="fa-regular fa-star"></i> Read reviews</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>340+</b><span>Avg. FPS boost</span></div>
+      <div class="stat"><b>10k+</b><span>Players</span></div>
+      <div class="stat"><b>4.9★</b><span>Rating</span></div>
+    </div>
+  </div>
+</header>
 
-        const fadeElements = document.querySelectorAll('.fade-in');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, { threshold: 0.2 });
-        fadeElements.forEach(el => observer.observe(el));
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">What's inside</div>
+      <h2>Features</h2>
+    </div>
+    <div class="features" id="features-grid"></div>
+  </div>
+</section>
 
-        const toggle = document.getElementById('navToggle');
-        const nav = document.querySelector('.site-header__nav');
-        toggle.addEventListener('click', () => nav.classList.toggle('open'));
+<!-- SCREENSHOTS -->
+<section id="screenshots">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Gallery</div>
+      <h2>Screenshots</h2>
+      <p>A look inside the launcher.</p>
+    </div>
+    <div class="shots" id="shots"></div>
+  </div>
+</section>
 
-        const modal = document.getElementById('downloadModal');
-        const openBtn = document.getElementById('openDownloadModal');
-        const closeBtn = document.getElementById('closeModal');
-        const windowsBtn = document.getElementById('windowsDownloadBtn');
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Head to head</div>
+      <h2>How we compare</h2>
+      <p>Average FPS on the same hardware across popular launchers.</p>
+    </div>
+    <div class="comparison-grid" id="comparison-grid"></div>
+  </div>
+</section>
 
-        openBtn.addEventListener('click', (e) => { e.preventDefault(); modal.classList.add('active'); });
-        closeBtn.addEventListener('click', () => modal.classList.remove('active'));
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
-        windowsBtn.addEventListener('click', () => {
-            const a = document.createElement('a');
-            a.href = 'https://example.com/glint-client-setup.exe';
-            a.download = 'GlintClient_Setup.exe';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            modal.classList.remove('active');
-        });
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Community</div>
+      <h2>What players say</h2>
+      <p>Real reviews with real FPS comparisons.</p>
+    </div>
+    <div class="reviews-grid" id="reviews-grid"></div>
+  </div>
+</section>
 
-        const activationInput = document.getElementById('activationInput');
-        const activationCheckBtn = document.getElementById('activationCheckBtn');
-        const activationResult = document.getElementById('activationResult');
+<!-- SUBMIT -->
+<section id="submit">
+  <div class="container">
+    <div class="submit-box">
+      <h2>Share your <em>experience</em></h2>
+      <p>Fill out the form to submit your review. Your review will appear after moderation.</p>
+      <a href="https://forms.gle/NrC1bUfXeKDfqVdGA" target="_blank" rel="noopener" class="btn btn-primary" id="submit-btn">
+        <i class="fa-solid fa-paper-plane"></i> Send review
+      </a>
+      <div class="moderating-msg" id="moderating-msg">
+        <i class="fa-solid fa-hourglass-half"></i> Your forms is under moderating!
+      </div>
+    </div>
+  </div>
+</section>
 
-        activationCheckBtn.addEventListener('click', async () => {
-            const code = activationInput.value.trim();
-            if (!code) { activationResult.textContent = 'Enter a code.'; activationResult.className = 'activation-result invalid'; return; }
-            try {
-                const { data, error } = await supabase.from('codes').select('code, active, expires_at, reward').eq('code', code).single();
-                if (error || !data) { activationResult.textContent = 'Invalid code.'; activationResult.className = 'activation-result invalid'; return; }
-                if (!data.active) { activationResult.textContent = 'Code expired.'; activationResult.className = 'activation-result expired'; return; }
-                if (data.expires_at) {
-                    const now = new Date(); const exp = new Date(data.expires_at);
-                    if (exp < now) { activationResult.textContent = 'Code expired.'; activationResult.className = 'activation-result expired'; return; }
-                }
-                let msg = '✅ Valid code.';
-                if (data.reward) msg += ` Reward: ${data.reward}`;
-                activationResult.textContent = msg; activationResult.className = 'activation-result valid';
-            } catch (err) {
-                activationResult.textContent = 'Error checking code.'; activationResult.className = 'activation-result invalid'; console.error(err);
-            }
-        });
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <p>© <span id="year"></span> Glint Client. Not affiliated with Mojang or Microsoft.</p>
+    <div class="footer-socials">
+      <a class="social-btn" href="https://discord.gg/dg5XeQSbnv" target="_blank" rel="noopener" title="Discord">
+        <i class="fa-brands fa-discord"></i>
+      </a>
+      <a class="social-btn tiktok" href="https://www.tiktok.com/@glintclient" target="_blank" rel="noopener" title="TikTok">
+        <i class="fa-brands fa-tiktok"></i>
+      </a>
+    </div>
+  </div>
+</footer>
 
-        const playerCountDisplay = document.getElementById('playerCountDisplay');
-        async function updatePlayerCount() {
-            try {
-                const { count, error } = await supabase.from('player_active').select('*', { count: 'exact', head: true }).eq('is_online', true);
-                if (error) throw error;
-                const countText = count === 1 ? '1 player' : `${count} players`;
-                playerCountDisplay.innerHTML = `<i class="fas fa-users"></i> <span>${countText}</span> online`;
-            } catch (err) {
-                console.error('Error fetching player count:', err);
-                playerCountDisplay.textContent = 'Failed to load player count';
-            }
-        }
-        updatePlayerCount();
-        setInterval(updatePlayerCount, 10000);
-    </script>
+<script>
+/* ============================================================
+   EDIT BELOW — edytuj tutaj
+   ============================================================ */
+
+// ---------- FEATURES ----------
+// color: kolor ikony (użyj zmiennych z palety lub hex)
+const FEATURES = [
+  { icon: 'fa-solid fa-gauge-high',      color: '#7c5cff', title: 'FPS Boost',           text: 'Optimized rendering for maximum frame rates.' },
+  { icon: 'fa-solid fa-feather',         color: '#00d4ff', title: 'Lightweight',         text: 'Minimal footprint, maximum performance.' },
+  { icon: 'fa-solid fa-rotate',          color: '#29d67f', title: 'Auto Updater',        text: 'Always up to date with zero hassle.' },
+  { icon: 'fa-solid fa-shirt',           color: '#ff6b9d', title: 'Cosmetics',           text: 'Customize your look with style.' },
+  { icon: 'fa-solid fa-window-restore',  color: '#ffb800', title: 'Modern UI',           text: 'Clean, pixel-perfect interface.' },
+  { icon: 'fa-solid fa-shield-halved',   color: '#ff7849', title: 'Secure Login',        text: 'Your account stays safe.' },
+  { icon: 'fa-brands fa-discord',        color: '#5b8def', title: 'Discord Rich Presence', text: "Show off what you're playing." },
+  { icon: 'fa-solid fa-bolt',            color: '#d946ef', title: 'Quick Launch',        text: 'Get into the game in seconds.' },
+];
+
+// ---------- SCREENSHOTS ----------
+// src: null = placeholder. Podmień na np. "screenshots/1.png"
+const SCREENSHOTS = [
+  { src: null, alt: 'Main menu' },
+  { src: null, alt: 'Mod manager' },
+  { src: null, alt: 'In-game' },
+  { src: null, alt: 'Settings' },
+  { src: null, alt: 'Cosmetics' },
+  { src: null, alt: 'Profile' },
+];
+
+// ---------- COMPARISON ----------
+// color: kolor paska FPS (i podświetlenia karty)
+const COMPARISON = [
+  {
+    name: 'Glint Client',
+    logo: 'https://glintclient.pages.dev/icon.png',
+    color: '#7c5cff',
+    fps: 340,
+    featured: true,
+  },
+  {
+    name: 'Lunar Client',
+    logo: 'https://dashboard.snapcraft.io/site_media/appmedia/2025/12/icon_lpeXp78.png',
+    color: '#00d4ff',
+    fps: 290,
+  },
+  {
+    name: 'Dawn Client',
+    logo: 'https://dawn.gg/icon.png?icon.39andlze-l66j.png?dpl=aed60889b62b8d870c45286d7a2a8c0bfeb2473d',
+    color: '#ff7849',
+    fps: 255,
+  },
+  {
+    name: 'Official Launcher',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFHV3gIrHWpe7K57dMU6orNADIsJEN6qGrRDGMzsiLctVzKjL2A6OBsTY&s=10',
+    color: '#29d67f',
+    fps: 210,
+  },
+];
+
+// ---------- REVIEWS ----------
+// avatar: URL/ścieżka do ikony gracza (np. "players/steve.png") lub null
+// posted: data w formacie ISO (np. "2025-06-01T12:00:00Z") — licznik liczy się na żywo
+const REVIEWS = [
+  {
+    name: 'Steve',
+    avatar: 'players/steve.png',
+    stars: 5,
+    posted: '2024-12-01T12:00:00Z',
+    text: 'Runs insanely smooth. Loading times are way shorter than the official launcher and the FPS boost is huge.',
+    cpu: 'Intel i5-12400F',
+    gpu: 'RTX 3060',
+    ram: '16 GB',
+    comparison: 'Official Launcher',
+    fpsOur: 340,
+    fpsOther: 210,
+  },
+  {
+    name: 'Alex',
+    avatar: 'players/alex.png',
+    stars: 5,
+    posted: '2026-09-01T12:00:00Z',
+    text: 'Clean UI, no bloat, and it just works. Best launcher I have used so far.',
+    cpu: 'AMD Ryzen 5 5600',
+    gpu: 'RX 6600',
+    ram: '16 GB',
+    comparison: 'Lunar Client',
+    fpsOur: 295,
+    fpsOther: 240,
+  },
+  {
+    name: 'Herobrine',
+    avatar: 'players/herobrine.png',
+    stars: 4,
+    posted: '2026-12-15T12:00:00Z',
+    text: 'Great performance on a low-end PC. Would love to see more cosmetics options.',
+    cpu: 'Intel i3-10100F',
+    gpu: 'GTX 1050 Ti',
+    ram: '8 GB',
+    comparison: 'Official Launcher',
+    fpsOur: 180,
+    fpsOther: 115,
+  },
+];
+
+/* ============================================================
+   DO NOT EDIT BELOW
+   ============================================================ */
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const AVATAR_COLORS = ['#7c5cff','#00d4ff','#ff6b9d','#29d67f','#ffb800','#ff7849','#5b8def','#d946ef'];
+
+function hashColor(name){
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function ratingColor(stars){
+  if (stars >= 5) return '#29d67f';
+  if (stars >= 4) return '#ffb800';
+  if (stars >= 3) return '#ff7849';
+  return '#ff3b3b';
+}
+
+function timeAgo(iso){
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return '';
+  const diff = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (diff < 60) return 'just now';
+  const mins = Math.floor(diff / 60);
+  if (mins < 60) return mins + ' minute' + (mins === 1 ? '' : 's') + ' ago';
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return hours + ' hour' + (hours === 1 ? '' : 's') + ' ago';
+  const days = Math.floor(hours / 24);
+  if (days < 7) return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+  const weeks = Math.floor(days / 7);
+  if (weeks < 5) return weeks + ' week' + (weeks === 1 ? '' : 's') + ' ago';
+  const months = Math.floor(days / 30);
+  if (months < 12) return months + ' month' + (months === 1 ? '' : 's') + ' ago';
+  const years = Math.floor(days / 365);
+  return years + ' year' + (years === 1 ? '' : 's') + ' ago';
+}
+
+// --- features ---
+document.getElementById('features-grid').innerHTML = FEATURES.map(f => `
+  <div class="feature" style="--c:${f.color}">
+    <div class="feature-icon"><i class="${f.icon}"></i></div>
+    <h3>${f.title}</h3>
+    <p>${f.text}</p>
+  </div>
+`).join('');
+
+// --- screenshots ---
+document.getElementById('shots').innerHTML = SCREENSHOTS.map(s => `
+  <div class="shot">
+    ${s.src
+      ? `<img src="${s.src}" alt="${s.alt}" loading="lazy">`
+      : `<div class="placeholder"><div><i class="fa-regular fa-image"></i>${s.alt}</div></div>`}
+  </div>
+`).join('');
+
+// --- comparison ---
+const maxFps = Math.max(...COMPARISON.map(c => c.fps));
+document.getElementById('comparison-grid').innerHTML = COMPARISON.map(c => {
+  const logoHtml = c.logo
+    ? `<img src="${c.logo}" alt="${c.name}" onerror="this.outerHTML='<i class=&quot;fa-solid fa-cube&quot;></i>'">`
+    : '<i class="fa-solid fa-cube"></i>';
+  return `
+    <div class="comp-card ${c.featured ? 'featured' : ''}" style="--c:${c.color}">
+      <div class="comp-logo">${logoHtml}</div>
+      <h3>${c.name}</h3>
+      <div class="comp-fps">${c.fps}</div>
+      <div class="comp-fps-label">avg. FPS</div>
+      <div class="comp-bar"><span style="width:${(c.fps / maxFps) * 100}%"></span></div>
+    </div>
+  `;
+}).join('');
+
+// --- reviews ---
+const starHtml = n =>
+  '<i class="fa-solid fa-star"></i>'.repeat(n) +
+  '<i class="fa-regular fa-star"></i>'.repeat(5 - n);
+
+document.getElementById('reviews-grid').innerHTML = REVIEWS.map(r => {
+  const initials = r.name.slice(0, 2).toUpperCase();
+  const color = hashColor(r.name);
+  const rc = ratingColor(r.stars);
+  const avatarInner = r.avatar
+    ? `<img src="${r.avatar}" alt="${r.name}" onerror="this.parentNode.textContent='${initials}'">`
+    : initials;
+  return `
+    <div class="review" style="--rc:${rc}">
+      <div class="review-head">
+        <div class="avatar" style="background:${color}">${avatarInner}</div>
+        <div>
+          <div class="review-name">${r.name}</div>
+          <div class="review-meta" data-posted="${r.posted}">${timeAgo(r.posted)}</div>
+        </div>
+      </div>
+      <div class="stars">${starHtml(r.stars)}</div>
+      <p class="review-text">"${r.text}"</p>
+      <div class="review-specs">
+        <div class="spec-item">CPU<b>${r.cpu}</b></div>
+        <div class="spec-item">GPU<b>${r.gpu}</b></div>
+        <div class="spec-item">RAM<b>${r.ram}</b></div>
+        <div class="spec-item">Compared with<b>${r.comparison}</b></div>
+      </div>
+      <div class="fps-compare">
+        <div class="fps-box our">
+          <b>${r.fpsOur}</b>
+          <span>Glint Client FPS</span>
+        </div>
+        <div class="fps-box other">
+          <b>${r.fpsOther}</b>
+          <span>${r.comparison} FPS</span>
+        </div>
+      </div>
+    </div>
+  `;
+}).join('');
+
+// --- live time counter ---
+function updateTimes(){
+  document.querySelectorAll('[data-posted]').forEach(el => {
+    el.textContent = timeAgo(el.dataset.posted);
+  });
+}
+setInterval(updateTimes, 30000);
+
+// --- submit button ---
+const submitBtn = document.getElementById('submit-btn');
+const msg = document.getElementById('moderating-msg');
+
+submitBtn.addEventListener('click', () => {
+  msg.classList.add('show');
+  try { sessionStorage.setItem('glint_form_opened', '1'); } catch (e) {}
+});
+
+try {
+  if (sessionStorage.getItem('glint_form_opened') === '1') {
+    msg.classList.add('show');
+  }
+} catch (e) {}
+</script>
 </body>
 </html>
